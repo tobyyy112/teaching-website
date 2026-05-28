@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeCraft - Master HTML, CSS & JavaScript</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            html: '#ff6b6b',
+                            css: '#4ecdc4',
+                            js: '#ffe66d',
+                        }
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 15s ease infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            },
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .code-window {
+            background: #1e1e1e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .glow {
+            position: relative;
+        }  
+        
+        .glow::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #ffe66d, #ff6b6b);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            filter: blur(10px);
+        }
+        
+        .glow:hover::before {
+            opacity: 0.7;
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+            mix-blend-mode: difference;
+        }
+        
+        .hero-grid {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        .modal-content.large {
+            max-width: 1200px;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .playground-editor {
+            font-family: 'JetBrains Mono', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            resize: none;
+            outline: none;
+        }
+
+        .lesson-content {
+            display: none;
+        }
+
+        .lesson-content.active {
+            display: block;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #0ea5e9, #764ba2);
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .hidden-section {
+            display: none !important;
+        }
+
+        .active-section {
+            display: block !important;
+        }
+
+        .course-detail-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .course-detail-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .module-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .module-list li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .module-list li:last-child {
+            border-bottom: none;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            margin: 0.25rem;
+        }
+
+        .difficulty-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .difficulty-beginner {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .difficulty-intermediate {
+            background: rgba(234, 179, 8, 0.2);
+            color: #eab308;
+        }
+
+        .difficulty-advanced {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0ea5e9;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+
+        .syllabus-module {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .syllabus-header {
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .syllabus-header:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .syllabus-content {
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .syllabus-content.active {
+            display: block;
+        }
+
+        .lesson-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Resource Section Styles */
+        .resource-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .resource-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .resource-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(14, 165, 233, 0.15);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            color: #38bdf8;
+            margin: 0.25rem;
+        }
+
+        .platform-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .interactive-demo {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0ea5e9, #764ba2);
+            color: white;
+        }
+
+        .tab-btn:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            color: #9ca3af;
+        }
+
+        .tab-btn:not(.active):hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .play-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.4);
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(14, 165, 233, 0.6);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor hidden md:block" id="cursor"></div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span id="toast-message">Success!</span>
+        </div>
+    </div>
+
+    <!-- Course Detail Modal -->
+    <div id="course-detail-modal" class="modal">
+        <div class="modal-content large">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="course-detail-title" class="text-3xl font-bold gradient-text">Course Title</h2>
+                <button onclick="closeCourseDetailModal()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="course-detail-content">
+                <!-- Dynamic content loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="auth-title" class="text-2xl font-bold gradient-text">Sign In</h2>
+                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleAuth(event)">
+                <div class="space-y-4">
+                    <div id="name-field" class="hidden">
+                        <label class="block text-sm text-gray-400 mb-1">Full Name</label>
+                        <input type="text" id="auth-name" class="form-input" placeholder="John Doe">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Email</label>
+                        <input type="email" id="auth-email" class="form-input" placeholder="john@example.com" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-1">Password</label>
+                        <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required minlength="6">
+                    </div>
+
+                    <div id="confirm-password-field" class="hidden">
+                        <label class="block text-sm text-gray-400 mb-1">Confirm Password</label>
+                        <input type="password" id="auth-confirm-password" class="form-input" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-submit" class="w-full mt-6 py-3 rounded-full bg-gradient-to-r from-primary-500 to-purple-600 text-white font-semibold hover:shadow-lg transition-all">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="mt-4 text-center text-sm text-gray-400">
+                <span id="auth-switch-text">Don't have an account?</span>
+                <button onclick="toggleAuthMode()" class="text-primary-400 hover:text-primary-300 font-medium ml-1">
+                    <span id="auth-switch-btn">Sign Up</span>
+                </button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Course Modal -->
+    <div id="course-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="course-modal-title" class="text-2xl font-bold gradient-text">Course Content</h2>
+                <button onclick="closeCourseModal()" class="text-gray-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div id="course-modal-content" class="space-y-4 max-h-[70vh] overflow-y-auto">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="showSection('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-400 to-purple-600 flex items-center justify-center">
+                        <i data-lucide="code-2" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">CodeCraft</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8" id="nav-links">
+                    <a href="#courses" onclick="showSection('courses')" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Courses</a>
+                    <a href="#resources" onclick="showSection('resources')" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Free Resources</a>
+                    <a href="#playground" onclick="showSection('playground')" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Playground</a>
+                    <a href="#dashboard" onclick="showSection('dashboard')" class="text-gray-300 hover:text-white transition-colors text-sm font-medium hidden" id="nav-dashboard">Dashboard</a>
+                    <a href="#community" onclick="showSection('community')" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Community</a>
+                </div>
+
+                <div class="flex items-center space-x-4" id="auth-buttons">
+                    <button onclick="openAuthModal('login')" class="hidden md:block text-gray-300 hover:text-white transition-colors text-sm font-medium">Sign In</button>
+                    <button onclick="openAuthModal('signup')" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-primary-500 to-purple-600 text-white font-medium text-sm hover:shadow-lg hover:shadow-primary-500/25 transition-all transform hover:scale-105">
+                        Get Started
+                    </button>
+                </div>
+
+                <div class="hidden items-center space-x-4" id="user-menu">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="showSection('dashboard')">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm" id="user-avatar">
+                            JD
+                        </div>
+                        <span class="text-sm text-gray-300 hidden lg:block" id="user-name">John Doe</span>
+                    </div>
+                    <button onclick="logout()" class="text-gray-400 hover:text-white">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <button class="md:hidden text-white" id="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden glass border-t border-white/10" id="mobile-menu">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#courses" onclick="showSection('courses'); toggleMobileMenu()" class="block text-gray-300 hover:text-white py-2">Courses</a>
+                <a href="#resources" onclick="showSection('resources'); toggleMobileMenu()" class="block text-gray-300 hover:text-white py-2">Free Resources</a>
+                <a href="#playground" onclick="showSection('playground'); toggleMobileMenu()" class="block text-gray-300 hover:text-white py-2">Playground</a>
+                <a href="#dashboard" onclick="showSection('dashboard'); toggleMobileMenu()" class="block text-gray-300 hover:text-white py-2 hidden" id="mobile-dashboard">Dashboard</a>
+                <a href="#community" onclick="showSection('community'); toggleMobileMenu()" class="block text-gray-300 hover:text-white py-2">Community</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div id="main-container">
+        
+        <!-- HOME SECTION -->
+        <section id="home-section" class="active-section">
+            <!-- Hero Section -->
+            <section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden hero-grid">
+                <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl animate-pulse-slow"></div>
+                    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+                </div>
+
+                <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="text-center lg:text-left space-y-8">
+                        <div class="inline-flex items-center px-4 py-2 rounded-full glass text-sm text-primary-300 mb-4 border border-primary-500/20">
+                            <span class="flex h-2 w-2 rounded-full bg-primary-400 mr-2 animate-pulse"></span>
+                            New: Interactive JavaScript Modules
+                        </div>
+                        
+                        <h1 class="text-5xl md:text-7xl font-bold leading-tight">
+                            Master the Art of <br>
+                            <span class="gradient-text">Web Development</span>
+                        </h1>
+                        
+                        <p class="text-xl text-gray-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            From your first HTML tag to advanced JavaScript frameworks. 
+                            Learn by building real projects with our interactive, hands-on curriculum.
+                        </p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                            <button onclick="openAuthModal('signup')" class="px-8 py-4 rounded-full bg-gradient-to-r from-primary-500 to-purple-600 text-white font-semibold text-lg hover:shadow-2xl hover:shadow-primary-500/25 transition-all transform hover:scale-105 flex items-center justify-center gap-2 glow">
+                                Start Learning Free
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="showSection('playground')" class="px-8 py-4 rounded-full glass text-white font-semibold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="play-circle" class="w-5 h-5"></i>
+                                Try Playground
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-center lg:justify-start gap-6 text-sm text-gray-500 pt-4">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                                <span>50k+ Students</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="star" class="w-4 h-4 text-yellow-500"></i>
+                                <span>4.9/5 Rating</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                                <span>Certified</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative animate-float">
+                        <div class="code-window transform rotate-1 hover:rotate-0 transition-transform duration-500">
+                            <div class="bg-[#2d2d2d] px-4 py-3 flex items-center gap-2 border-b border-gray-700">
+                                <div class="flex gap-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                </div>
+                                <div class="ml-4 text-xs text-gray-400 font-mono">index.html</div>
+                            </div>
+                            
+                            <div class="p-6 font-mono text-sm leading-relaxed bg-[#1e1e1e]">
+                                <div class="flex">
+                                    <div class="text-gray-600 select-none mr-4 text-right">
+                                        1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12
+                                    </div>
+                                    <div class="flex-1">
+                                        <span class="text-gray-500">&lt;!DOCTYPE html&gt;</span><br>
+                                        <span class="text-gray-500">&lt;</span><span class="text-red-400">html</span> <span class="text-orange-300">lang</span>=<span class="text-green-400">"en"</span><span class="text-gray-500">&gt;</span><br>
+                                        <span class="text-gray-500">&lt;</span><span class="text-red-400">head</span><span class="text-gray-500">&gt;</span><br>
+                                        &nbsp;&nbsp;<span class="text-gray-500">&lt;</span><span class="text-red-400">style</span><span class="text-gray-500">&gt;</span><br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-yellow-300">.hero</span> {<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">background</span>: <span class="text-green-400">linear-gradient</span>(<span class="text-orange-300">45deg</span>, <span class="text-green-400">#667eea</span>, <span class="text-green-400">#764ba2</span>);<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-blue-400">height</span>: <span class="text-orange-300">100vh</span>;<br>
+                                        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                                        &nbsp;&nbsp;<span class="text-gray-500">&lt;/</span><span class="text-red-400">style</span><span class="text-gray-500">&gt;</span><br>
+                                        <span class="text-gray-500">&lt;/</span><span class="text-red-400">head</span><span class="text-gray-500">&gt;</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute -bottom-4 -right-4 glass-card px-4 py-2 rounded-lg flex items-center gap-2">
+                                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                <span class="text-xs font-medium">Live Preview Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tech Stack Section -->
+            <section class="py-20 relative overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 scroll-reveal">
+                        <h2 class="text-3xl md:text-5xl font-bold mb-4">Three Pillars of Modern Web</h2>
+                        <p class="text-gray-400 text-lg">Master the fundamental technologies that power the internet</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- HTML5 Course Card -->
+                        <div class="glass-card rounded-3xl p-8 hover:transform hover:scale-105 transition-all duration-500 group scroll-reveal glow cursor-pointer" onclick="openCoursePreview('html')">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform">
+                                <span class="text-2xl font-bold text-white">H5</span>
+                            </div>
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="text-2xl font-bold text-accent-html">HTML5</h3>
+                                <span class="difficulty-badge difficulty-beginner">Beginner</span>
+                            </div>
+                            <p class="text-gray-400 mb-6 leading-relaxed">Build semantic, accessible, and SEO-friendly document structures. Master the foundation of web development.</p>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value">11</div>
+                                    <div class="stat-label">Modules</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">24</div>
+                                    <div class="stat-label">Lessons</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">18h</div>
+                                    <div class="stat-label">Duration</div>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-html"></i>Semantic Elements & Structure</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-html"></i>Forms, Validation & Inputs</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-html"></i>Multimedia & Canvas API</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-html"></i>Accessibility (ARIA) & SEO</li>
+                            </ul>
+
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <span class="topic-tag">HTML5 APIs</span>
+                                <span class="topic-tag">Web Storage</span>
+                                <span class="topic-tag">SVG</span>
+                            </div>
+
+                            <div class="mt-6 pt-6 border-t border-white/10">
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-gray-500">4 Projects</span>
+                                    <button class="text-accent-html hover:text-white transition-colors flex items-center gap-1 font-medium">
+                                        View Syllabus <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CSS3 Course Card -->
+                        <div class="glass-card rounded-3xl p-8 hover:transform hover:scale-105 transition-all duration-500 group scroll-reveal glow cursor-pointer" style="transition-delay: 100ms;" onclick="openCoursePreview('css')">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform">
+                                <span class="text-2xl font-bold text-white">CSS</span>
+                            </div>
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="text-2xl font-bold text-accent-css">CSS3 & Beyond</h3>
+                                <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                            </div>
+                            <p class="text-gray-400 mb-6 leading-relaxed">Create stunning visual experiences with modern layouts, animations, and responsive design techniques.</p>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value">14</div>
+                                    <div class="stat-label">Modules</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">32</div>
+                                    <div class="stat-label">Lessons</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">28h</div>
+                                    <div class="stat-label">Duration</div>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-css"></i>Flexbox & CSS Grid Layouts</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-css"></i>Animations & Keyframes</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-css"></i>Sass & CSS Architecture</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-css"></i>Tailwind & Bootstrap</li>
+                            </ul>
+
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <span class="topic-tag">Responsive Design</span>
+                                <span class="topic-tag">BEM Methodology</span>
+                                <span class="topic-tag">SVG</span>
+                            </div>
+
+                            <div class="mt-6 pt-6 border-t border-white/10">
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-gray-500">6 Projects</span>
+                                    <button class="text-accent-css hover:text-white transition-colors flex items-center gap-1 font-medium">
+                                        View Syllabus <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JavaScript Course Card -->
+                        <div class="glass-card rounded-3xl p-8 hover:transform hover:scale-105 transition-all duration-500 group scroll-reveal glow cursor-pointer" style="transition-delay: 200ms;" onclick="openCoursePreview('js')">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center mb-6 group-hover:rotate-12 transition-transform">
+                                <span class="text-2xl font-bold text-white">JS</span>
+                            </div>
+                            <div class="flex justify-between items-start mb-3">
+                                <h3 class="text-2xl font-bold text-accent-js">JavaScript ES6+</h3>
+                                <span class="difficulty-badge difficulty-intermediate">Intermediate</span>
+                            </div>
+                            <p class="text-gray-400 mb-6 leading-relaxed">Bring websites to life with dynamic functionality, modern ES6+ features, and advanced programming concepts.</p>
+                            
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value">21</div>
+                                    <div class="stat-label">Modules</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">48</div>
+                                    <div class="stat-label">Lessons</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value">30h</div>
+                                    <div class="stat-label">Duration</div>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-2 text-sm text-gray-300 mb-6">
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-js"></i>ES6+ Features & Syntax</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-js"></i>Async/Await & Promises</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-js"></i>DOM Manipulation & Events</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-accent-js"></i>Closures & Advanced Concepts</li>
+                            </ul>
+
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <span class="topic-tag">OOP</span>
+                                <span class="topic-tag">Modules & NPM</span>
+                                <span class="topic-tag">Webpack</span>
+                            </div>
+
+                            <div class="mt-6 pt-6 border-t border-white/10">
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-gray-500">8 Projects</span>
+                                    <button class="text-accent-js hover:text-white transition-colors flex items-center gap-1 font-medium">
+                                        View Syllabus <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Learning Path -->
+            <section id="courses" class="py-20">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16 scroll-reveal">
+                        <h2 class="text-3xl md:text-5xl font-bold mb-4">Your Learning Path</h2>
+                        <p class="text-gray-400 text-lg">Structured curriculum designed to take you from beginner to professional</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="glass-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 hover:bg-white/5 transition-all cursor-pointer group scroll-reveal" onclick="enrollCourse('foundation')">
+                            <div class="w-full md:w-32 flex-shrink-0 flex flex-col items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="sprout" class="w-8 h-8 text-white"></i>
+                                </div>
+                                <span class="text-xs text-gray-500 uppercase tracking-wider">Level 1</span>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="text-2xl font-bold mb-2 group-hover:text-primary-400 transition-colors">Foundation</h3>
+                                <p class="text-gray-400 mb-4">HTML semantics, basic CSS styling, and JavaScript fundamentals. Build your first static websites.</p>
+                                <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">HTML5 Basics</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">CSS Selectors</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">JS Variables</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">Git Basics</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="text-right hidden md:block">
+                                    <div class="text-2xl font-bold">4 weeks</div>
+                                    <div class="text-xs text-gray-500">12 Projects</div>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary-500 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 hover:bg-white/5 transition-all cursor-pointer group scroll-reveal" style="transition-delay: 100ms;" onclick="enrollCourse('advanced')">
+                            <div class="w-full md:w-32 flex-shrink-0 flex flex-col items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="rocket" class="w-8 h-8 text-white"></i>
+                                </div>
+                                <span class="text-xs text-gray-500 uppercase tracking-wider">Level 2</span>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="text-2xl font-bold mb-2 group-hover:text-primary-400 transition-colors">Advanced Concepts</h3>
+                                <p class="text-gray-400 mb-4">Responsive design, CSS Grid/Flexbox, JavaScript ES6+, and DOM manipulation. Build interactive applications.</p>
+                                <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">Flexbox & Grid</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">ES6+ Features</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">APIs & Fetch</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">Sass</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="text-right hidden md:block">
+                                    <div class="text-2xl font-bold">6 weeks</div>
+                                    <div class="text-xs text-gray-500">18 Projects</div>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary-500 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 hover:bg-white/5 transition-all cursor-pointer group scroll-reveal" style="transition-delay: 200ms;" onclick="enrollCourse('professional')">
+                            <div class="w-full md:w-32 flex-shrink-0 flex flex-col items-center justify-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-purple-400 to-pink-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                                    <i data-lucide="crown" class="w-8 h-8 text-white"></i>
+                                </div>
+                                <span class="text-xs text-gray-500 uppercase tracking-wider">Level 3</span>
+                            </div>
+                            <div class="flex-1 text-center md:text-left">
+                                <h3 class="text-2xl font-bold mb-2 group-hover:text-primary-400 transition-colors">Professional</h3>
+                                <p class="text-gray-400 mb-4">Frameworks integration, performance optimization, accessibility, and deployment. Production-ready skills.</p>
+                                <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">React Basics</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">Git & GitHub</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">Performance</span>
+                                    <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10">Testing</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="text-right hidden md:block">
+                                    <div class="text-2xl font-bold">8 weeks</div>
+                                    <div class="text-xs text-gray-500">24 Projects</div>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-primary-500 transition-colors">
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- OFFICIAL FREE RESOURCES SECTION -->
+        <section id="resources-section" class="hidden-section pt-24 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- Header -->
+                <div class="text-center mb-12 scroll-reveal">
+                    <div class="inline-flex items-center px-4 py-2 rounded-full glass text-sm text-primary-300 mb-4 border border-primary-500/20">
+                        <i data-lucide="external-link" class="w-4 h-4 mr-2"></i>
+                        Curated Official Resources
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4">Official <span class="gradient-text">Free Resources</span></h1>
+                    <p class="text-gray-400 text-lg max-w-3xl mx-auto">
+                        Supplement your learning with these official, free educational platforms. 
+                        All resources are 100% free and maintained by industry leaders.
+                    </p>
+                </div>
+
+                <!-- Resource Tabs -->
+                <div class="flex flex-wrap justify-center gap-3 mb-12 scroll-reveal">
+                    <button onclick="filterResources('all')" class="tab-btn active" id="tab-all">All Resources</button>
+                    <button onclick="filterResources('docs')" class="tab-btn" id="tab-docs">Documentation</button>
+                    <button onclick="filterResources('courses')" class="tab-btn" id="tab-courses">Courses</button>
+                    <button onclick="filterResources('video')" class="tab-btn" id="tab-video">Video Tutorials</button>
+                </div>
+
+                <!-- Featured: CS50 Harvard -->
+                <div class="mb-12 scroll-reveal resource-card" data-category="courses video">
+                    <div class="p-8">
+                        <div class="flex flex-col lg:flex-row gap-8">
+                            <div class="lg:w-1/3">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div class="resource-icon bg-gradient-to-br from-red-600 to-red-800 text-white">
+                                        <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-2xl font-bold">CS50</h2>
+                                        <p class="text-sm text-gray-400">Harvard University</p>
+                                    </div>
+                                </div>
+                                <p class="text-gray-300 mb-4 leading-relaxed">
+                                    Harvard University's introduction to computer science and programming. 
+                                    The gold standard for CS education, completely free.
+                                </p>
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="resource-tag"><i data-lucide="video" class="w-3 h-3"></i> Video Lectures</span>
+                                    <span class="resource-tag"><i data-lucide="code" class="w-3 h-3"></i> Problem Sets</span>
+                                    <span class="resource-tag"><i data-lucide="award" class="w-3 h-3"></i> Certificate</span>
+                                </div>
+                                <div class="space-y-2 mb-6">
+                                    <div class="flex items-center gap-2 text-sm text-gray-400">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                        <span>11 weeks of content</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-sm text-gray-400">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                        <span>C, Python, SQL, JavaScript</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-sm text-gray-400">
+                                        <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                                        <span>Active Discord community</span>
+                                    </div>
+                                </div>
+                                <a href="https://cs50.harvard.edu/x/" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-red-600 to-red-800 rounded-full font-semibold hover:shadow-lg transition-all">
+                                    Visit CS50 <i data-lucide="external-link" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                            <div class="lg:w-2/3">
+                                <div class="glass-card rounded-xl p-4 mb-4">
+                                    <h3 class="font-semibold mb-3 flex items-center gap-2">
+                                        <i data-lucide="play-circle" class="w-5 h-5 text-red-400"></i>
+                                        Featured Lecture: CS50x 2026 Introduction
+                                    </h3>
+                                    <div class="video-container mb-3">
+                                        <iframe src="https://www.youtube.com/embed/HJP0a6vKvlo" 
+                                                title="CS50x 2026 - Introduction" 
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                allowfullscreen>
+                                        </iframe>
+                                    </div>
+                                    <p class="text-sm text-gray-400">
+                                        Start with Harvard's official CS50 introduction. This course covers computer science fundamentals 
+                                        and programming with C, Python, SQL, and JavaScript. [^4^]
+                                    </p>
+                                </div>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="glass-card rounded-xl p-4">
+                                        <h4 class="font-semibold mb-2 text-sm">CS50 Python</h4>
+                                        <p class="text-xs text-gray-400 mb-2">Programming with Python - A focused course for Python beginners.</p>
+                                        <a href="https://cs50.harvard.edu/python/" target="_blank" class="text-xs text-primary-400 hover:text-white transition-colors">Learn More →</a>
+                                    </div>
+                                    <div class="glass-card rounded-xl p-4">
+                                        <h4 class="font-semibold mb-2 text-sm">CS50 Web</h4>
+                                        <p class="text-xs text-gray-400 mb-2">Web Programming with Python and JavaScript - Build real web apps.</p>
+                                        <a href="https://cs50.harvard.edu/web/" target="_blank" class="text-xs text-primary-400 hover:text-white transition-colors">Learn More →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources Grid -->
+                <div class="grid lg:grid-cols-2 gap-8 mb-12">
+                    
+                    <!-- MDN Web Docs -->
+                    <div class="resource-card scroll-reveal" data-category="docs">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="resource-icon bg-gradient-to-br from-yellow-500 to-orange-600 text-white">
+                                        <span class="text-xl font-bold">MDN</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold">MDN Web Docs</h3>
+                                        <p class="text-sm text-gray-400">Mozilla Developer Network</p>
+                                    </div>
+                                </div>
+                                <span class="platform-badge bg-yellow-500/20 text-yellow-400">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i> Docs
+                                </span>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-4 leading-relaxed">
+                                The gold standard for web development documentation. Over 14,000 pages covering HTML, CSS, JavaScript, 
+                                Web APIs, and more. Used by millions of developers worldwide and supported by major tech companies. [^7^]
+                            </p>
+
+                            <!-- Interactive Demo -->
+                            <div class="interactive-demo mb-4">
+                                <div class="flex items-center gap-2 mb-2 text-xs text-gray-500">
+                                    <i data-lucide="terminal" class="w-4 h-4"></i>
+                                    <span>Live Example: Array.prototype.map()</span>
+                                </div>
+                                <div class="bg-black/50 rounded-lg p-3 text-xs font-mono">
+                                    <span class="text-purple-400">const</span> <span class="text-blue-400">numbers</span> = [<span class="text-orange-400">1</span>, <span class="text-orange-400">2</span>, <span class="text-orange-400">3</span>, <span class="text-orange-400">4</span>];<br>
+                                    <span class="text-purple-400">const</span> <span class="text-blue-400">doubled</span> = numbers.<span class="text-yellow-300">map</span>(n => n * <span class="text-orange-400">2</span>);<br>
+                                    <span class="text-gray-500">// Result: [2, 4, 6, 8]</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="resource-tag">HTML Reference</span>
+                                <span class="resource-tag">CSS Reference</span>
+                                <span class="resource-tag">JavaScript Guide</span>
+                                <span class="resource-tag">Web APIs</span>
+                            </div>
+
+                            <div class="flex gap-3">
+                                <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" class="flex-1 py-2 px-4 bg-white/5 rounded-lg text-center text-sm hover:bg-white/10 transition-all">
+                                    HTML Docs
+                                </a>
+                                <a href="https://developer.mozilla.org/en-US/docs/Web/CSS" target="_blank" class="flex-1 py-2 px-4 bg-white/5 rounded-lg text-center text-sm hover:bg-white/10 transition-all">
+                                    CSS Docs
+                                </a>
+                                <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" class="flex-1 py-2 px-4 bg-white/5 rounded-lg text-center text-sm hover:bg-white/10 transition-all">
+                                    JS Guide
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- freeCodeCamp -->
+                    <div class="resource-card scroll-reveal" data-category="courses" style="transition-delay: 100ms;">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="resource-icon bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+                                        <span class="text-lg font-bold">fCC</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold">freeCodeCamp</h3>
+                                        <p class="text-sm text-gray-400">Non-Profit Organization</p>
+                                    </div>
+                                </div>
+                                <span class="platform-badge bg-blue-500/20 text-blue-400">
+                                    <i data-lucide="book-open" class="w-4 h-4"></i> Curriculum
+                                </span>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-4 leading-relaxed">
+                                A 3,000-hour curriculum with free certifications. Learn by building projects in your browser. 
+                                Over 100,000 graduates now work at companies like Apple, Google, Microsoft, and Amazon. [^3^]
+                            </p>
+
+                            <div class="glass-card rounded-xl p-4 mb-4">
+                                <h4 class="font-semibold mb-3 text-sm">Available Certifications (300 hours each):</h4>
+                                <ul class="space-y-2 text-sm">
+                                    <li class="flex items-center gap-2 text-gray-300">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        Responsive Web Design
+                                    </li>
+                                    <li class="flex items-center gap-2 text-gray-300">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        JavaScript Algorithms & Data Structures
+                                    </li>
+                                    <li class="flex items-center gap-2 text-gray-300">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        Front End Development Libraries
+                                    </li>
+                                    <li class="flex items-center gap-2 text-gray-300">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-400"></i>
+                                        Back End Development & APIs
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="resource-tag">Free Certificates</span>
+                                <span class="resource-tag">Interactive</span>
+                                <span class="resource-tag">Project-Based</span>
+                                <span class="resource-tag">Community</span>
+                            </div>
+
+                            <a href="https://www.freecodecamp.org/" target="_blank" class="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl font-semibold text-center block hover:shadow-lg transition-all">
+                                Start Learning on freeCodeCamp <i data-lucide="external-link" class="w-4 h-4 inline ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- W3Schools -->
+                    <div class="resource-card scroll-reveal" data-category="docs courses">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="resource-icon bg-gradient-to-br from-green-500 to-emerald-700 text-white">
+                                        <span class="text-xl font-bold">W3</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold">W3Schools</h3>
+                                        <p class="text-sm text-gray-400">Web Development Tutorials</p>
+                                    </div>
+                                </div>
+                                <span class="platform-badge bg-green-500/20 text-green-400">
+                                    <i data-lucide="graduation-cap" class="w-4 h-4"></i> Tutorials
+                                </span>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-4 leading-relaxed">
+                                The world's largest web development site. Features comprehensive tutorials with interactive "Try It" editors 
+                                where you can edit code and see results instantly.
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <a href="https://www.w3schools.com/html/" target="_blank" class="glass-card rounded-lg p-3 hover:bg-white/10 transition-all text-center">
+                                    <i data-lucide="file-code" class="w-6 h-6 text-orange-400 mx-auto mb-1"></i>
+                                    <span class="text-sm">HTML Tutorial</span>
+                                </a>
+                                <a href="https://www.w3schools.com/css/" target="_blank" class="glass-card rounded-lg p-3 hover:bg-white/10 transition-all text-center">
+                                    <i data-lucide="palette" class="w-6 h-6 text-blue-400 mx-auto mb-1"></i>
+                                    <span class="text-sm">CSS Tutorial</span>
+                                </a>
+                                <a href="https://www.w3schools.com/js/" target="_blank" class="glass-card rounded-lg p-3 hover:bg-white/10 transition-all text-center">
+                                    <i data-lucide="code-2" class="w-6 h-6 text-yellow-400 mx-auto mb-1"></i>
+                                    <span class="text-sm">JavaScript</span>
+                                </a>
+                                <a href="https://www.w3schools.com/python/" target="_blank" class="glass-card rounded-lg p-3 hover:bg-white/10 transition-all text-center">
+                                    <i data-lucide="terminal" class="w-6 h-6 text-blue-300 mx-auto mb-1"></i>
+                                    <span class="text-sm">Python</span>
+                                </a>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="resource-tag">Try It Editor</span>
+                                <span class="resource-tag">Quizzes</span>
+                                <span class="resource-tag">Certificates</span>
+                                <span class="resource-tag">References</span>
+                            </div>
+
+                            <a href="https://www.w3schools.com/" target="_blank" class="w-full py-3 bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl font-semibold text-center block hover:shadow-lg transition-all">
+                                Visit W3Schools <i data-lucide="external-link" class="w-4 h-4 inline ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- YouTube Channels -->
+                    <div class="resource-card scroll-reveal" data-category="video" style="transition-delay: 100ms;">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="resource-icon bg-gradient-to-br from-red-500 to-pink-600 text-white">
+                                        <i data-lucide="youtube" class="w-8 h-8"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold">YouTube Channels</h3>
+                                        <p class="text-sm text-gray-400">Video Tutorials</p>
+                                    </div>
+                                </div>
+                                <span class="platform-badge bg-red-500/20 text-red-400">
+                                    <i data-lucide="video" class="w-4 h-4"></i> Video
+                                </span>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-4 leading-relaxed">
+                                High-quality programming tutorials from industry experts. All channels offer free, 
+                                comprehensive content for learning web development.
+                            </p>
+
+                            <div class="space-y-4 mb-4">
+                                <!-- Traversy Media -->
+                                <div class="glass-card rounded-xl p-4 flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-white font-bold text-sm">
+                                        TM
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-semibold">Traversy Media</h4>
+                                        <p class="text-xs text-gray-400">Practical project-based tutorials</p>
+                                    </div>
+                                    <a href="https://www.youtube.com/c/TraversyMedia" target="_blank" class="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-all">
+                                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+
+                                <!-- The Net Ninja -->
+                                <div class="glass-card rounded-xl p-4 flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
+                                        NN
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-semibold">The Net Ninja</h4>
+                                        <p class="text-xs text-gray-400">Modern JavaScript, Node.js, Flutter & more [^1^]</p>
+                                    </div>
+                                    <a href="https://www.youtube.com/c/TheNetNinja" target="_blank" class="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-all">
+                                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+
+                                <!-- Fireship -->
+                                <div class="glass-card rounded-xl p-4 flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center text-white font-bold text-sm">
+                                        FS
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-semibold">Fireship</h4>
+                                        <p class="text-xs text-gray-400">Quick, practical tutorials & "100 Seconds" series [^2^]</p>
+                                    </div>
+                                                                    <a href="https://www.youtube.com/c/Fireship" target="_blank" class="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-all">
+                                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="glass-card rounded-xl p-4">
+                                <h4 class="font-semibold mb-3 text-sm">Featured Playlists</h4>
+                                <div class="space-y-2">
+                                    <a href="https://www.youtube.com/playlist?list=PL4cUxeGkcC9g6m_1SkaN5K6z4F2h3Tl-3" target="_blank" class="flex items-center gap-2 text-sm text-gray-300 hover:text-white transition-colors">
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-red-400"></i>
+                                        <span>Modern JavaScript Tutorial (The Net Ninja)</span>
+                                    </a>
+                                    <a href="https://www.youtube.com/playlist?list=PLillGF-RfqbYeckUaD1z6nviTp31GLTH8" target="_blank" class="flex items-center gap-2 text-sm text-gray-300 hover:text-white transition-colors">
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-red-400"></i>
+                                        <span>React Front to Back (Traversy Media)</span>
+                                    </a>
+                                    <a href="https://www.youtube.com/playlist?list=PL0vfts4VzfNiI1BsIK5uQ9mfQzKCJaJ6c" target="_blank" class="flex items-center gap-2 text-sm text-gray-300 hover:text-white transition-colors">
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-red-400"></i>
+                                        <span>JavaScript in 100 Seconds (Fireship)</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Resources Banner -->
+                <div class="glass-card rounded-2xl p-8 text-center scroll-reveal">
+                    <div class="max-w-3xl mx-auto">
+                        <h2 class="text-2xl font-bold mb-4">Why These Resources?</h2>
+                        <p class="text-gray-400 mb-6">
+                            All resources listed here are 100% free, officially maintained, and used by millions of developers worldwide. 
+                            They complement CodeCraft's curriculum perfectly, allowing you to dive deeper into any topic.
+                        </p>
+                        <div class="grid md:grid-cols-3 gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-white/5">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-green-400 mx-auto mb-2"></i>
+                                <p class="font-semibold mb-1">Official & Verified</p>
+                                <p class="text-gray-500">All links point to official sources</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-white/5">
+                                <i data-lucide="infinity" class="w-6 h-6 text-blue-400 mx-auto mb-2"></i>
+                                <p class="font-semibold mb-1">Completely Free</p>
+                                <p class="text-gray-500">No hidden costs or paywalls</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-white/5">
+                                <i data-lucide="users" class="w-6 h-6 text-purple-400 mx-auto mb-2"></i>
+                                <p class="font-semibold mb-1">Community Trusted</p>
+                                <p class="text-gray-500">Used by millions of developers</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLAYGROUND SECTION -->
+        <section id="playground-section" class="hidden-section pt-24 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">Code <span class="gradient-text">Playground</span></h1>
+                    <p class="text-gray-400">Write HTML, CSS, and JavaScript code and see the results in real-time.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6 h-[calc(100vh-200px)]">
+                    <!-- Editors -->
+                    <div class="space-y-4">
+                        <div class="glass-card rounded-xl overflow-hidden">
+                            <div class="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between">
+                                <span class="text-sm text-gray-400 font-mono">HTML</span>
+                                <button onclick="resetCode()" class="text-xs text-gray-500 hover:text-white">Reset</button>
+                            </div>
+                            <textarea id="html-code" class="playground-editor w-full h-32 p-4 text-sm" placeholder="<!-- Write your HTML here -->"><div class="card">
+  <h2>Hello World</h2>
+  <button onclick="alert('Clicked!')">Click Me</button>
+</div></textarea>
+                        </div>
+
+                        <div class="glass-card rounded-xl overflow-hidden">
+                            <div class="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between">
+                                <span class="text-sm text-gray-400 font-mono">CSS</span>
+                                <button onclick="resetCSS()" class="text-xs text-gray-500 hover:text-white">Reset</button>
+                            </div>
+                            <textarea id="css-code" class="playground-editor w-full h-32 p-4 text-sm" placeholder="/* Write your CSS here */">.card {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  padding: 2rem;
+  border-radius: 1rem;
+  text-align: center;
+  color: white;
+  font-family: sans-serif;
+}
+
+button {
+  background: white;
+  color: #667eea;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 1rem;
+}</textarea>
+                        </div>
+
+                        <div class="glass-card rounded-xl overflow-hidden">
+                            <div class="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between">
+                                <span class="text-sm text-gray-400 font-mono">JavaScript</span>
+                                <button onclick="resetJS()" class="text-xs text-gray-500 hover:text-white">Reset</button>
+                            </div>
+                            <textarea id="js-code" class="playground-editor w-full h-32 p-4 text-sm" placeholder="// Write your JavaScript here">console.log('Playground active!');</textarea>
+                        </div>
+
+                        <button onclick="runCode()" class="w-full py-3 bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl font-semibold hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="play" class="w-5 h-5"></i>
+                            Run Code
+                        </button>
+                    </div>
+
+                    <!-- Preview -->
+                    <div class="glass-card rounded-xl overflow-hidden flex flex-col">
+                        <div class="bg-[#2d2d2d] px-4 py-2 flex items-center justify-between">
+                            <span class="text-sm text-gray-400 font-mono">Preview</span>
+                            <div class="flex gap-2">
+                                <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                                <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+                                <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                            </div>
+                        </div>
+                        <iframe id="preview-frame" class="flex-1 bg-white w-full"></iframe>
+                    </div>
+                </div>
+
+                <!-- Templates -->
+                <div class="mt-8">
+                    <h3 class="text-lg font-semibold mb-4">Quick Templates</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="loadTemplate('blank')" class="px-4 py-2 rounded-full glass text-sm hover:bg-white/10 transition-all">Blank</button>
+                        <button onclick="loadTemplate('card')" class="px-4 py-2 rounded-full glass text-sm hover:bg-white/10 transition-all">Card Component</button>
+                        <button onclick="loadTemplate('navbar')" class="px-4 py-2 rounded-full glass text-sm hover:bg-white/10 transition-all">Navigation</button>
+                        <button onclick="loadTemplate('grid')" class="px-4 py-2 rounded-full glass text-sm hover:bg-white/10 transition-all">Grid Layout</button>
+                        <button onclick="loadTemplate('animation')" class="px-4 py-2 rounded-full glass text-sm hover:bg-white/10 transition-all">Animation</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard-section" class="hidden-section pt-24 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-4xl font-bold mb-2">Welcome back, <span id="dashboard-user-name" class="gradient-text">Student</span>!</h1>
+                        <p class="text-gray-400">Track your progress and continue learning.</p>
+                    </div>
+                    <div class="glass-card px-6 py-3 rounded-xl">
+                        <div class="text-sm text-gray-400">Current Streak</div>
+                        <div class="text-2xl font-bold text-primary-400" id="user-streak">3 days 🔥</div>
+                    </div>
+                </div>
+
+                <!-- Progress Overview -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-accent-html">HTML5 Progress</h3>
+                            <span class="text-2xl font-bold" id="html-progress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar" id="html-bar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-2"><span id="html-completed">0</span>/24 lessons completed</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-accent-css">CSS3 Progress</h3>
+                            <span class="text-2xl font-bold" id="css-progress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar" id="css-bar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-2"><span id="css-completed">0</span>/32 lessons completed</p>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-accent-js">JavaScript Progress</h3>
+                            <span class="text-2xl font-bold" id="js-progress">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar" id="js-bar" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-2"><span id="js-completed">0</span>/48 lessons completed</p>
+                    </div>
+                </div>
+
+                <!-- Continue Learning -->
+                <div class="glass-card rounded-2xl p-6 mb-8">
+                    <h2 class="text-2xl font-bold mb-6">Continue Learning</h2>
+                    <div id="continue-learning-list" class="space-y-4">
+                        <p class="text-gray-400">Start a course to see it here!</p>
+                    </div>
+                </div>
+
+                <!-- Achievements -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h2 class="text-2xl font-bold mb-6">Achievements</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center p-4 rounded-xl bg-white/5 opacity-50" id="badge-first-code">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-full bg-primary-500/20 flex items-center justify-center">
+                                <i data-lucide="code" class="w-8 h-8 text-primary-400"></i>
+                            </div>
+                            <p class="text-sm font-medium">First Code</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/5 opacity-50" id="badge-streak">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-full bg-orange-500/20 flex items-center justify-center">
+                                <i data-lucide="flame" class="w-8 h-8 text-orange-400"></i>
+                            </div>
+                            <p class="text-sm font-medium">3-Day Streak</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/5 opacity-50" id="badge-html-master">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-full bg-red-500/20 flex items-center justify-center">
+                                <i data-lucide="file-code" class="w-8 h-8 text-red-400"></i>
+                            </div>
+                            <p class="text-sm font-medium">HTML Master</p>
+                        </div>
+                        <div class="text-center p-4 rounded-xl bg-white/5 opacity-50" id="badge-full-stack">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <i data-lucide="layers" class="w-8 h-8 text-purple-400"></i>
+                            </div>
+                            <p class="text-sm font-medium">Full Stack</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMMUNITY SECTION -->
+        <section id="community-section" class="hidden-section pt-24 min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4">CodeCraft <span class="gradient-text">Community</span></h1>
+                    <p class="text-gray-400 text-lg">Connect with 50,000+ developers worldwide</p>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Discussion Board -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-card rounded-2xl p-6">
+                            <h2 class="text-2xl font-bold mb-6">Recent Discussions</h2>
+                            <div class="space-y-4" id="discussions-list">
+                                <!-- Dynamic content -->
+                            </div>
+                        </div>
+
+                        <!-- New Post -->
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="font-semibold mb-4">Start a Discussion</h3>
+                            <textarea id="new-post-content" class="form-input w-full h-24 mb-4" placeholder="Share your thoughts or ask a question..."></textarea>
+                            <button onclick="createPost()" class="px-6 py-2 bg-gradient-to-r from-primary-500 to-purple-600 rounded-full font-medium hover:shadow-lg transition-all">
+                                Post Discussion
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="space-y-6">
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="font-semibold mb-4">Top Contributors</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm">JD</div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">John Doe</p>
+                                        <p class="text-xs text-gray-500">1.2k points</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-accent-css to-blue-500 flex items-center justify-center text-white font-bold text-sm">SM</div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">Sarah Miller</p>
+                                        <p class="text-xs text-gray-500">980 points</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-accent-js to-orange-500 flex items-center justify-center text-white font-bold text-sm">AC</div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">Alex Chen</p>
+                                        <p class="text-xs text-gray-500">856 points</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="font-semibold mb-4">Popular Tags</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10 cursor-pointer hover:bg-white/10">#javascript</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10 cursor-pointer hover:bg-white/10">#css</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10 cursor-pointer hover:bg-white/10">#html</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10 cursor-pointer hover:bg-white/10">#react</span>
+                                <span class="px-3 py-1 rounded-full bg-white/5 text-xs text-gray-300 border border-white/10 cursor-pointer hover:bg-white/10">#career</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 pt-16 pb-8 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center space-x-2 mb-4 cursor-pointer" onclick="showSection('home')">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-400 to-purple-600 flex items-center justify-center">
+                            <i data-lucide="code-2" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">CodeCraft</span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-4">Empowering the next generation of web developers through interactive, project-based learning.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Learn</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" onclick="showSection('courses')" class="hover:text-white transition-colors">Courses</a></li>
+                        <li><a href="#" onclick="showSection('playground')" class="hover:text-white transition-colors">Playground</a></li>
+                        <li><a href="#" onclick="showSection('resources')" class="hover:text-white transition-colors">Free Resources</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Community</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" onclick="showSection('community')" class="hover:text-white transition-colors">Forum</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Events</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-sm text-gray-500">&copy; 2026 CodeCraft. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-gray-500">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Comprehensive Course Data
+        const courseData = {
+            html: {
+                title: 'HTML5 Mastery',
+                subtitle: 'Complete HTML5 Course',
+                description: 'Master the foundation of web development with HTML5. Learn semantic markup, forms, multimedia, APIs, and accessibility.',
+                duration: '18 hours',
+                modules: 11,
+                lessons: 24,
+                projects: 4,
+                level: 'Beginner',
+                color: '#ff6b6b',
+                icon: 'H5',
+                prerequisites: ['None - Beginner friendly'],
+                skills: ['Semantic HTML', 'Forms & Validation', 'Canvas API', 'Web Storage', 'Accessibility'],
+                syllabus: [
+                    {
+                        title: 'Module 1: Introduction to HTML',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Overview of Web Technologies', type: 'video', duration: '15 min' },
+                            { title: 'History and Evolution of HTML', type: 'video', duration: '20 min' },
+                            { title: 'Setting Up Development Environment', type: 'interactive', duration: '25 min' },
+                            { title: 'Basic Tags and Elements', type: 'interactive', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 2: Document Structure',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'HTML Page Layout and Boilerplate', type: 'video', duration: '20 min' },
+                            { title: 'DOCTYPE Declaration and Character Encoding', type: 'video', duration: '15 min' },
+                            { title: 'Head Section Elements', type: 'interactive', duration: '30 min' },
+                            { title: 'Body Section and Basic Page Setup', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 3: Text Formatting & Elements',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Headings (h1-h6) and Paragraphs', type: 'video', duration: '20 min' },
+                            { title: 'Text Formatting Tags', type: 'interactive', duration: '25 min' },
+                            { title: 'Lists: Ordered and Unordered', type: 'interactive', duration: '30 min' },
+                            { title: 'Blockquote and Code Elements', type: 'interactive', duration: '20 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 4: Links & Navigation',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Creating Hyperlinks', type: 'video', duration: '20 min' },
+                            { title: 'Absolute vs Relative URLs', type: 'video', duration: '15 min' },
+                            { title: 'Anchor Links and Bookmarking', type: 'interactive', duration: '30 min' },
+                            { title: 'Navigation Best Practices', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 5: Images & Multimedia',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Inserting Images and Attributes', type: 'video', duration: '25 min' },
+                            { title: 'Responsive Images and Optimization', type: 'video', duration: '30 min' },
+                            { title: 'Audio and Video Elements', type: 'interactive', duration: '30 min' },
+                            { title: 'Embedding External Media', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 6: Tables',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Creating Tables (table, tr, td, th)', type: 'video', duration: '25 min' },
+                            { title: 'Merging Rows and Columns', type: 'interactive', duration: '30 min' },
+                            { title: 'Table Styling with CSS', type: 'interactive', duration: '25 min' },
+                            { title: 'Table Accessibility Features', type: 'reading', duration: '20 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 7: Forms & Input Elements',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Creating Forms and Attributes', type: 'video', duration: '30 min' },
+                            { title: 'Input Fields and Textareas', type: 'interactive', duration: '30 min' },
+                            { title: 'Radio Buttons and Checkboxes', type: 'interactive', duration: '25 min' },
+                            { title: 'Dropdowns and Date Pickers', type: 'interactive', duration: '30 min' },
+                            { title: 'Form Validation and HTML5 Attributes', type: 'interactive', duration: '35 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 8: HTML5 Semantic Elements',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Introduction to HTML5', type: 'video', duration: '20 min' },
+                            { title: 'Semantic Elements (article, section, nav)', type: 'interactive', duration: '30 min' },
+                            { title: 'Canvas API for Graphics', type: 'interactive', duration: '45 min' },
+                            { title: 'SVG in HTML', type: 'interactive', duration: '30 min' },
+                            { title: 'Data Attributes', type: 'reading', duration: '15 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 9: HTML5 APIs & Integrations',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Geolocation API', type: 'interactive', duration: '30 min' },
+                            { title: 'Web Storage (Local & Session)', type: 'interactive', duration: '35 min' },
+                            { title: 'Drag and Drop API', type: 'interactive', duration: '35 min' },
+                            { title: 'Web Workers Basics', type: 'reading', duration: '20 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 10: Accessibility (ARIA)',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Introduction to Web Accessibility', type: 'video', duration: '20 min' },
+                            { title: 'ARIA Roles and Attributes', type: 'interactive', duration: '30 min' },
+                            { title: 'Screen Reader Compatibility', type: 'video', duration: '25 min' },
+                            { title: 'Keyboard Navigation', type: 'interactive', duration: '25 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 11: SEO & Best Practices',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Meta Tags for SEO', type: 'video', duration: '20 min' },
+                            { title: 'Semantic HTML for SEO', type: 'reading', duration: '15 min' },
+                            { title: 'Open Graph and Social Media', type: 'interactive', duration: '25 min' },
+                            { title: 'Performance Optimization', type: 'video', duration: '20 min' },
+                            { title: 'Final Project: Portfolio Website', type: 'project', duration: '60 min' }
+                        ]
+                    }
+                ],
+                projects: [
+                    { title: 'Personal Portfolio Page', description: 'Build a complete portfolio using semantic HTML5' },
+                    { title: 'Restaurant Menu with Forms', description: 'Create a reservation system with validation' },
+                    { title: 'Multimedia Gallery', description: 'Image and video gallery with Canvas drawings' },
+                    { title: 'Accessible Blog Template', description: 'WCAG compliant blog with proper ARIA labels' }
+                ]
+            },
+            css: {
+                title: 'CSS3 Mastery',
+                subtitle: 'Modern CSS & Responsive Design',
+                description: 'Master modern CSS including Flexbox, Grid, animations, preprocessors, and responsive design patterns.',
+                duration: '28 hours',
+                modules: 14,
+                lessons: 32,
+                projects: 6,
+                level: 'Intermediate',
+                color: '#4ecdc4',
+                icon: 'CSS',
+                prerequisites: ['Basic HTML knowledge'],
+                skills: ['Flexbox & Grid', 'Animations', 'Sass/SCSS', 'Responsive Design', 'CSS Architecture'],
+                syllabus: [
+                    {
+                        title: 'Module 1: CSS Fundamentals',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'How CSS Works (Syntax, Selectors)', type: 'video', duration: '25 min' },
+                            { title: 'Inline, Internal, and External CSS', type: 'video', duration: '20 min' },
+                            { title: 'CSS Specificity and Cascade', type: 'interactive', duration: '30 min' },
+                            { title: 'CSS Inheritance and Importance', type: 'interactive', duration: '25 min' },
+                            { title: 'CSS Comments and Organization', type: 'reading', duration: '15 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 2: Selectors Deep Dive',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Element, Class, and ID Selectors', type: 'video', duration: '20 min' },
+                            { title: 'Grouping and Descendant Selectors', type: 'interactive', duration: '25 min' },
+                            { title: 'Pseudo-classes (:hover, :focus, :nth-child)', type: 'interactive', duration: '30 min' },
+                            { title: 'Pseudo-elements (::before, ::after)', type: 'interactive', duration: '30 min' },
+                            { title: 'Attribute Selectors', type: 'interactive', duration: '20 min' },
+                            { title: 'Combinators and Complex Selectors', type: 'project', duration: '25 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 3: Colors & Typography',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Color Values (Named, HEX, RGB, HSL)', type: 'video', duration: '25 min' },
+                            { title: 'Opacity and Transparency', type: 'interactive', duration: '20 min' },
+                            { title: 'Font Families and Web Safe Fonts', type: 'video', duration: '20 min' },
+                            { title: 'Google Fonts Integration', type: 'interactive', duration: '25 min' },
+                            { title: 'Font Properties (size, weight, line-height)', type: 'interactive', duration: '30 min' },
+                            { title: 'Text Styling and Effects', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 4: Box Model & Layout',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Understanding the Box Model', type: 'video', duration: '25 min' },
+                            { title: 'Margins, Padding, and Borders', type: 'interactive', duration: '30 min' },
+                            { title: 'Box Sizing (content-box vs border-box)', type: 'interactive', duration: '25 min' },
+                            { title: 'Display Properties (block, inline, inline-block)', type: 'video', duration: '20 min' },
+                            { title: 'Width, Height, and Overflow', type: 'interactive', duration: '25 min' },
+                            { title: 'CSS Reset and Normalization', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Card Component System', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 5: Positioning & Z-Index',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Static, Relative, Absolute Positioning', type: 'video', duration: '25 min' },
+                            { title: 'Fixed and Sticky Positioning', type: 'interactive', duration: '30 min' },
+                            { title: 'Z-Index and Stacking Context', type: 'interactive', duration: '25 min' },
+                            { title: 'Positioning Best Practices', type: 'video', duration: '20 min' },
+                            { title: 'Project: Modal and Tooltip System', type: 'project', duration: '40 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 6: Flexbox Layout',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Introduction to Flexbox', type: 'video', duration: '20 min' },
+                            { title: 'Flex Container Properties', type: 'interactive', duration: '30 min' },
+                            { title: 'Flex Item Properties (flex-grow, shrink, basis)', type: 'interactive', duration: '35 min' },
+                            { title: 'Alignment and Justification', type: 'interactive', duration: '25 min' },
+                            { title: 'Flex Direction and Wrapping', type: 'interactive', duration: '25 min' },
+                            { title: 'Real-world Flexbox Patterns', type: 'video', duration: '20 min' },
+                            { title: 'Project: Responsive Navigation Bar', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 7: CSS Grid Layout',
+                        duration: '3 hours',
+                        lessons: [
+                            { title: 'Introduction to CSS Grid', type: 'video', duration: '25 min' },
+                            { title: 'Grid Template Columns and Rows', type: 'interactive', duration: '30 min' },
+                            { title: 'Grid Gap and Spacing', type: 'interactive', duration: '20 min' },
+                            { title: 'Grid Areas and Template Areas', type: 'interactive', duration: '35 min' },
+                            { title: 'Placing Items on the Grid', type: 'interactive', duration: '30 min' },
+                            { title: 'Auto-fit, Auto-fill, and Minmax', type: 'interactive', duration: '25 min' },
+                            { title: 'Grid vs Flexbox: When to Use Which', type: 'video', duration: '20 min' },
+                            { title: 'Project: Dashboard Layout', type: 'project', duration: '50 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 8: Responsive Design',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Mobile-First vs Desktop-First', type: 'video', duration: '20 min' },
+                            { title: 'Media Queries (width, height, orientation)', type: 'interactive', duration: '30 min' },
+                            { title: 'Breakpoints and Common Patterns', type: 'video', duration: '25 min' },
+                            { title: 'Responsive Images and srcset', type: 'interactive', duration: '25 min' },
+                            { title: 'Container Queries', type: 'interactive', duration: '30 min' },
+                            { title: 'Testing Responsive Designs', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Responsive Landing Page', type: 'project', duration: '50 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 9: Transforms & Transitions',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: '2D Transforms (translate, rotate, scale, skew)', type: 'interactive', duration: '30 min' },
+                            { title: '3D Transforms and Perspective', type: 'interactive', duration: '25 min' },
+                            { title: 'CSS Transitions (property, duration, timing)', type: 'interactive', duration: '30 min' },
+                            { title: 'Transition Delays and Multiple Properties', type: 'interactive', duration: '20 min' },
+                            { title: 'Performance and will-change', type: 'video', duration: '15 min' },
+                            { title: 'Project: Interactive Card Hover Effects', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 10: Animations & Keyframes',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: '@keyframes and Animation Syntax', type: 'video', duration: '25 min' },
+                            { title: 'Animation Properties (name, duration, iteration)', type: 'interactive', duration: '30 min' },
+                            { title: 'Timing Functions and Easing', type: 'interactive', duration: '25 min' },
+                            { title: 'Animation Direction and Fill Mode', type: 'interactive', duration: '20 min' },
+                            { title: 'Chaining and Delaying Animations', type: 'interactive', duration: '25 min' },
+                            { title: 'Performance: CSS vs JavaScript Animations', type: 'video', duration: '20 min' },
+                            { title: 'Project: Loading Animations & Micro-interactions', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 11: Advanced CSS Features',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'CSS Variables (Custom Properties)', type: 'interactive', duration: '30 min' },
+                            { title: 'CSS Calc() and Mathematical Functions', type: 'interactive', duration: '25 min' },
+                            { title: 'CSS Filters and Effects', type: 'interactive', duration: '25 min' },
+                            { title: 'Clip-path and Masking', type: 'interactive', duration: '25 min' },
+                            { title: 'CSS Gradients (linear, radial, conic)', type: 'interactive', duration: '25 min' },
+                            { title: 'Blend Modes and Compositing', type: 'reading', duration: '15 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 12: Sass & Preprocessors',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Introduction to Sass/SCSS', type: 'video', duration: '20 min' },
+                            { title: 'Variables and Nesting', type: 'interactive', duration: '25 min' },
+                            { title: 'Partials and Imports', type: 'interactive', duration: '25 min' },
+                            { title: 'Mixins and Functions', type: 'interactive', duration: '30 min' },
+                            { title: 'Inheritance and Placeholders', type: 'interactive', duration: '25 min' },
+                            { title: 'Control Directives (if, for, each)', type: 'interactive', duration: '25 min' },
+                            { title: 'Setting Up Sass Workflow', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Sass Architecture System', type: 'project', duration: '40 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 13: CSS Architecture',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'BEM Methodology', type: 'video', duration: '25 min' },
+                            { title: 'OOCSS and SMACSS Principles', type: 'reading', duration: '20 min' },
+                            { title: 'Atomic CSS and Utility-First Approach', type: 'video', duration: '20 min' },
+                            { title: 'CSS Organization and File Structure', type: 'reading', duration: '15 min' },
+                            { title: 'Documentation and Style Guides', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Design System Components', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 14: CSS Frameworks',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Introduction to Tailwind CSS', type: 'video', duration: '25 min' },
+                            { title: 'Tailwind Utility Classes', type: 'interactive', duration: '30 min' },
+                            { title: 'Tailwind Configuration and Customization', type: 'interactive', duration: '25 min' },
+                            { title: 'Bootstrap 5 Overview', type: 'video', duration: '20 min' },
+                            { title: 'Bootstrap Grid and Components', type: 'interactive', duration: '30 min' },
+                            { title: 'Choosing the Right Framework', type: 'video', duration: '15 min' },
+                            { title: 'Final Project: Complete Website with Framework', type: 'project', duration: '60 min' }
+                        ]
+                    }
+                ],
+                projects: [
+                    { title: 'Responsive Pricing Table', description: 'Comparison table with Flexbox/Grid' },
+                    { title: 'Animated Hero Section', description: 'Landing page with complex animations' },
+                    { title: 'Sass Component Library', description: 'Reusable UI components with BEM' },
+                    { title: 'CSS Grid Photo Gallery', description: 'Masonry layout with grid' },
+                    { title: 'Dashboard Interface', description: 'Complete admin panel with sidebar' },
+                    { title: 'E-commerce Product Page', description: 'Responsive product detail page' }
+                ]
+            },
+            js: {
+                title: 'JavaScript ES6+ Mastery',
+                subtitle: 'Modern JavaScript & DOM Manipulation',
+                description: 'Master modern JavaScript from fundamentals to advanced concepts including ES6+, async programming, and DOM manipulation.',
+                duration: '30 hours',
+                modules: 21,
+                lessons: 48,
+                projects: 8,
+                level: 'Intermediate',
+                color: '#ffe66d',
+                icon: 'JS',
+                prerequisites: ['HTML & CSS basics'],
+                skills: ['ES6+ Syntax', 'Async Programming', 'DOM Manipulation', 'OOP', 'Functional Programming'],
+                syllabus: [
+                    {
+                        title: 'Module 1: JavaScript Basics',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Introduction to JavaScript', type: 'video', duration: '20 min' },
+                            { title: 'Variables: var, let, and const', type: 'interactive', duration: '25 min' },
+                            { title: 'Data Types (Primitive & Reference)', type: 'video', duration: '25 min' },
+                            { title: 'Type Coercion and Conversion', type: 'interactive', duration: '20 min' },
+                            { title: 'Comments and Best Practices', type: 'reading', duration: '15 min' },
+                            { title: 'Console and Debugging Basics', type: 'interactive', duration: '20 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 2: Operators & Control Flow',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Arithmetic and Comparison Operators', type: 'interactive', duration: '25 min' },
+                            { title: 'Logical and Ternary Operators', type: 'interactive', duration: '25 min' },
+                            { title: 'If/Else Statements', type: 'interactive', duration: '20 min' },
+                            { title: 'Switch Statements', type: 'interactive', duration: '20 min' },
+                            { title: 'Loops: for, while, do-while', type: 'interactive', duration: '30 min' },
+                            { title: 'Break and Continue', type: 'interactive', duration: '15 min' },
+                            { title: 'Project: Calculator Logic', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 3: Functions Deep Dive',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Function Declarations vs Expressions', type: 'video', duration: '20 min' },
+                            { title: 'Parameters, Arguments, and Defaults', type: 'interactive', duration: '25 min' },
+                            { title: 'Return Statements and Scope', type: 'interactive', duration: '25 min' },
+                            { title: 'Arrow Functions', type: 'interactive', duration: '20 min' },
+                            { title: 'Higher-Order Functions', type: 'video', duration: '25 min' },
+                            { title: 'Closures and Lexical Scope', type: 'interactive', duration: '30 min' },
+                            { title: 'IIFE and Module Pattern', type: 'interactive', duration: '25 min' },
+                            { title: 'Recursion Basics', type: 'reading', duration: '15 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 4: Arrays & Array Methods',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Creating and Accessing Arrays', type: 'interactive', duration: '20 min' },
+                            { title: 'Array Methods: push, pop, shift, unshift', type: 'interactive', duration: '25 min' },
+                            { title: 'forEach, map, filter, reduce', type: 'interactive', duration: '35 min' },
+                            { title: 'find, findIndex, some, every', type: 'interactive', duration: '25 min' },
+                            { title: 'sort, reverse, includes, indexOf', type: 'interactive', duration: '25 min' },
+                            { title: 'Spread Operator and Destructuring', type: 'interactive', duration: '25 min' },
+                            { title: 'Array Chaining Methods', type: 'interactive', duration: '20 min' },
+                            { title: 'Project: Shopping Cart System', type: 'project', duration: '40 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 5: Objects & Object Methods',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Object Literals and Properties', type: 'interactive', duration: '25 min' },
+                            { title: 'Dot vs Bracket Notation', type: 'interactive', duration: '20 min' },
+                            { title: 'Object Methods and this Keyword', type: 'interactive', duration: '30 min' },
+                            { title: 'Object Destructuring', type: 'interactive', duration: '20 min' },
+                            { title: 'Object.keys, values, entries', type: 'interactive', duration: '20 min' },
+                            { title: 'Object.assign and Spread', type: 'interactive', duration: '20 min' },
+                            { title: 'JSON: stringify and parse', type: 'interactive', duration: '25 min' },
+                            { title: 'Project: Contact Manager', type: 'project', duration: '35 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 6: ES6+ Modern Features',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Template Literals and Tagged Templates', type: 'interactive', duration: '20 min' },
+                            { title: 'Destructuring: Arrays and Objects', type: 'interactive', duration: '25 min' },
+                            { title: 'Default Parameters and Rest/Spread', type: 'interactive', duration: '25 min' },
+                            { title: 'Enhanced Object Literals', type: 'interactive', duration: '15 min' },
+                            { title: 'for...of Loops and Iterators', type: 'interactive', duration: '20 min' },
+                            { title: 'Optional Chaining (?)', type: 'interactive', duration: '20 min' },
+                            { title: 'Nullish Coalescing (??)', type: 'interactive', duration: '15 min' },
+                            { title: 'Project: Data Transformation Pipeline', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 7: DOM Manipulation',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'What is the DOM?', type: 'video', duration: '20 min' },
+                            { title: 'Selecting Elements (querySelector, getElementById)', type: 'interactive', duration: '25 min' },
+                            { title: 'Modifying Element Content and Attributes', type: 'interactive', duration: '25 min' },
+                            { title: 'Creating and Removing Elements', type: 'interactive', duration: '25 min' },
+                            { title: 'Traversing the DOM (parent, children, siblings)', type: 'interactive', duration: '25 min' },
+                            { title: 'Manipulating Classes and Styles', type: 'interactive', duration: '20 min' },
+                            { title: 'Project: Dynamic To-Do List', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 8: Events & Event Handling',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Event Listeners and Handlers', type: 'interactive', duration: '25 min' },
+                            { title: 'Event Object and Properties', type: 'interactive', duration: '20 min' },
+                            { title: 'Event Types: click, submit, keypress, etc.', type: 'interactive', duration: '30 min' },
+                            { title: 'Event Bubbling and Capturing', type: 'video', duration: '25 min' },
+                            { title: 'Event Delegation Pattern', type: 'interactive', duration: '25 min' },
+                            { title: 'preventDefault and stopPropagation', type: 'interactive', duration: '20 min' },
+                            { title: 'Project: Interactive Form Validation', type: 'project', duration: '40 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 9: Asynchronous JavaScript',
+                        duration: '3 hours',
+                        lessons: [
+                            { title: 'Synchronous vs Asynchronous Code', type: 'video', duration: '20 min' },
+                            { title: 'Callbacks and Callback Hell', type: 'interactive', duration: '25 min' },
+                            { title: 'Introduction to Promises', type: 'video', duration: '25 min' },
+                            { title: 'Promise Methods: then, catch, finally', type: 'interactive', duration: '25 min' },
+                            { title: 'Promise.all, race, allSettled', type: 'interactive', duration: '25 min' },
+                            { title: 'Async/Await Syntax', type: 'interactive', duration: '30 min' },
+                            { title: 'Error Handling in Async Code', type: 'interactive', duration: '25 min' },
+                            { title: 'Project: Weather App with API', type: 'project', duration: '50 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 10: Fetch API & HTTP Requests',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Introduction to HTTP and APIs', type: 'video', duration: '25 min' },
+                            { title: 'Fetch API Basics', type: 'interactive', duration: '25 min' },
+                            { title: 'GET, POST, PUT, DELETE Requests', type: 'interactive', duration: '30 min' },
+                            { title: 'Headers and Request Options', type: 'interactive', duration: '25 min' },
+                            { title: 'Handling JSON Data', type: 'interactive', duration: '20 min' },
+                            { title: 'Error Handling and Status Codes', type: 'interactive', duration: '25 min' },
+                            { title: 'Project: Blog with JSONPlaceholder', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 11: Error Handling & Debugging',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Types of Errors in JavaScript', type: 'video', duration: '20 min' },
+                            { title: 'Try...Catch...Finally Blocks', type: 'interactive', duration: '25 min' },
+                            { title: 'Throwing Custom Errors', type: 'interactive', duration: '20 min' },
+                            { title: 'Debugging with Console Methods', type: 'interactive', duration: '25 min' },
+                            { title: 'Using Debugger and Breakpoints', type: 'video', duration: '20 min' },
+                            { title: 'Error Handling Best Practices', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Error-Resilient Application', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 12: Object-Oriented Programming',
+                        duration: '2.5 hours',
+                        lessons: [
+                            { title: 'Constructor Functions and new Keyword', type: 'video', duration: '25 min' },
+                            { title: 'Prototypes and Prototype Chain', type: 'video', duration: '30 min' },
+                            { title: 'ES6 Classes: Class Declaration', type: 'interactive', duration: '25 min' },
+                            { title: 'Constructor, Methods, and Properties', type: 'interactive', duration: '25 min' },
+                            { title: 'Inheritance and extends', type: 'interactive', duration: '25 min' },
+                            { title: 'Getters, Setters, and Static Methods', type: 'interactive', duration: '25 min' },
+                            { title: 'Private Fields and Methods', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Library Management System', type: 'project', duration: '45 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 13: Functional Programming',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Pure Functions and Side Effects', type: 'video', duration: '20 min' },
+                            { title: 'Immutability and Data Transformation', type: 'interactive', duration: '25 min' },
+                            { title: 'First-Class and Higher-Order Functions', type: 'video', duration: '20 min' },
+                            { title: 'Map, Filter, Reduce in Depth', type: 'interactive', duration: '30 min' },
+                            { title: 'Function Composition and Pipes', type: 'interactive', duration: '25 min' },
+                            { title: 'Currying and Partial Application', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Data Processing Pipeline', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 14: Modules & Tooling',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'ES6 Modules: import and export', type: 'interactive', duration: '25 min' },
+                            { title: 'Named vs Default Exports', type: 'interactive', duration: '20 min' },
+                            { title: 'Module Bundlers: Webpack Overview', type: 'video', duration: '25 min' },
+                            { title: 'NPM: Package Management', type: 'interactive', duration: '25 min' },
+                            { title: 'package.json and Dependencies', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Modular Application Structure', type: 'project', duration: '35 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 15: Local Storage & Cookies',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'localStorage and sessionStorage', type: 'interactive', duration: '25 min' },
+                            { title: 'Storing and Retrieving Data', type: 'interactive', duration: '20 min' },
+                            { title: 'JSON Serialization for Storage', type: 'interactive', duration: '20 min' },
+                            { title: 'Cookies: Reading and Writing', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Persistent Task Manager', type: 'project', duration: '25 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 16: Regular Expressions',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'RegExp Syntax and Patterns', type: 'video', duration: '20 min' },
+                            { title: 'Character Classes and Quantifiers', type: 'interactive', duration: '25 min' },
+                            { title: 'Anchors and Boundaries', type: 'interactive', duration: '15 min' },
+                            { title: 'Groups and Capturing', type: 'interactive', duration: '20 min' },
+                            { title: 'String Methods with Regex', type: 'interactive', duration: '20 min' },
+                            { title: 'Project: Form Validation with Regex', type: 'project', duration: '25 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 17: Dates & Times',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Date Object and Constructors', type: 'interactive', duration: '20 min' },
+                            { title: 'Getting and Setting Date Components', type: 'interactive', duration: '20 min' },
+                            { title: 'Date Formatting and Localization', type: 'interactive', duration: '25 min' },
+                            { title: 'Calculating Time Differences', type: 'interactive', duration: '20 min' },
+                            { title: 'Project: Countdown Timer', type: 'project', duration: '20 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 18: Advanced DOM Techniques',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Document Fragments for Performance', type: 'interactive', duration: '20 min' },
+                            { title: 'Intersection Observer API', type: 'interactive', duration: '25 min' },
+                            { title: 'Mutation Observer', type: 'reading', duration: '15 min' },
+                            { title: 'Custom Events and Event Detail', type: 'interactive', duration: '20 min' },
+                            { title: 'Web Components Introduction', type: 'video', duration: '25 min' },
+                            { title: 'Project: Infinite Scroll Gallery', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 19: Design Patterns',
+                        duration: '2 hours',
+                        lessons: [
+                            { title: 'Singleton and Factory Patterns', type: 'video', duration: '25 min' },
+                            { title: 'Observer Pattern and Pub/Sub', type: 'interactive', duration: '30 min' },
+                            { title: 'Module Pattern Revisited', type: 'reading', duration: '15 min' },
+                            { title: 'MVC Architecture Basics', type: 'video', duration: '25 min' },
+                            { title: 'Project: Event-Driven Architecture', type: 'project', duration: '30 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 20: Testing Basics',
+                        duration: '1.5 hours',
+                        lessons: [
+                            { title: 'Introduction to Unit Testing', type: 'video', duration: '20 min' },
+                            { title: 'Jest Testing Framework', type: 'interactive', duration: '25 min' },
+                            { title: 'Writing Test Cases', type: 'interactive', duration: '25 min' },
+                            { title: 'Mocking and Spies', type: 'reading', duration: '15 min' },
+                            { title: 'Project: Test-Driven Development', type: 'project', duration: '20 min' }
+                        ]
+                    },
+                    {
+                        title: 'Module 21: Final Project',
+                        duration: '3 hours',
+                        lessons: [
+                            { title: 'Project Planning and Architecture', type: 'video', duration: '30 min' },
+                            { title: 'Setting Up the Development Environment', type: 'interactive', duration: '20 min' },
+                            { title: 'Building Core Features', type: 'project', duration: '60 min' },
+                            { title: 'Adding Advanced Functionality', type: 'project', duration: '45 min' },
+                            { title: 'Refactoring and Optimization', type: 'project', duration: '30 min' },
+                            { title: 'Deployment and Next Steps', type: 'video', duration: '20 min' }
+                        ]
+                    }
+                ],
+                projects: [
+                    { title: 'Interactive To-Do App', description: 'CRUD operations with local storage' },
+                    { title: 'Weather Dashboard', description: 'API integration with async/await' },
+                    { title: 'E-commerce Cart', description: 'Complex state management with OOP' },
+                    { title: 'Real-time Chat Interface', description: 'Event-driven architecture simulation' },
+                    { title: 'Movie Search App', description: 'Third-party API integration' },
+                    { title: 'Quiz Application', description: 'Timer, scoring, and local storage' },
+                    { title: 'Drag & Drop File Uploader', description: 'Advanced DOM manipulation' },
+                    { title: 'Full-Stack Blog Frontend', description: 'Complete SPA with modules' }
+                ]
+            }
+        };
+
+        // Database Simulation (localStorage)
+        const DB = {
+            getUsers: () => JSON.parse(localStorage.getItem('codecraft_users') || '[]'),
+            saveUser: (user) => {
+                const users = DB.getUsers();
+                const existing = users.findIndex(u => u.email === user.email);
+                if (existing >= 0) users[existing] = user;
+                else users.push(user);
+                localStorage.setItem('codecraft_users', JSON.stringify(users));
+            },
+            getCurrentUser: () => JSON.parse(localStorage.getItem('codecraft_current_user') || 'null'),
+            setCurrentUser: (user) => localStorage.setItem('codecraft_current_user', JSON.stringify(user)),
+            getDiscussions: () => JSON.parse(localStorage.getItem('codecraft_discussions') || '[]'),
+            saveDiscussion: (post) => {
+                const posts = DB.getDiscussions();
+                posts.unshift(post);
+                localStorage.setItem('codecraft_discussions', JSON.stringify(posts));
+            },
+            getProgress: () => JSON.parse(localStorage.getItem('codecraft_progress') || '{"html":0,"css":0,"js":0,"courses":[]}'),
+            saveProgress: (progress) => localStorage.setItem('codecraft_progress', JSON.stringify(progress))
+        };
+
+        // Initialize sample discussions
+        if (DB.getDiscussions().length === 0) {
+            const samplePosts = [
+                { id: 1, author: 'Sarah Miller', avatar: 'SM', content: 'Just completed the CSS Grid module! The visual examples really helped me understand. 🎉', likes: 24, time: '2 hours ago', tags: ['css', 'grid'] },
+                { id: 2, author: 'Alex Chen', avatar: 'AC', content: 'Can someone explain the difference between let and const in JavaScript? I\'m a bit confused.', likes: 15, time: '5 hours ago', tags: ['javascript', 'beginner'] },
+                { id: 3, author: 'John Doe', avatar: 'JD', content: 'Built my first landing page using Flexbox today. Feedback appreciated! 💪', likes: 32, time: '1 day ago', tags: ['html', 'css', 'project'] }
+            ];
+            localStorage.setItem('codecraft_discussions', JSON.stringify(samplePosts));
+        }
+
+        // State Management
+        let currentUser = DB.getCurrentUser();
+        let authMode = 'login';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateUI();
+            renderDiscussions();
+            if (currentUser) updateDashboard();
+            
+            // Run initial playground code
+            setTimeout(runCode, 500);
+        });
+
+        // UI Updates
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('auth-buttons').classList.add('hidden');
+                document.getElementById('user-menu').classList.remove('hidden');
+                document.getElementById('user-menu').classList.add('flex');
+                document.getElementById('nav-dashboard').classList.remove('hidden');
+                document.getElementById('mobile-dashboard').classList.remove('hidden');
+                document.getElementById('user-name').textContent = currentUser.name;
+                document.getElementById('user-avatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                document.getElementById('dashboard-user-name').textContent = currentUser.name.split(' ')[0];
+            } else {
+                document.getElementById('auth-buttons').classList.remove('hidden');
+                document.getElementById('user-menu').classList.add('hidden');
+                document.getElementById('user-menu').classList.remove('flex');
+                document.getElementById('nav-dashboard').classList.add('hidden');
+                document.getElementById('mobile-dashboard').classList.add('hidden');
+            }
+        }
+
+        // Navigation
+        function showSection(sectionName) {
+            // Hide all sections
+            document.getElementById('home-section').classList.add('hidden-section');
+            document.getElementById('home-section').classList.remove('active-section');
+            document.getElementById('playground-section').classList.add('hidden-section');
+            document.getElementById('dashboard-section').classList.add('hidden-section');
+            document.getElementById('community-section').classList.add('hidden-section');
+            document.getElementById('resources-section').classList.add('hidden-section');
+            
+            // Show requested section
+            const sectionMap = {
+                'home': 'home-section',
+                'courses': 'home-section',
+                'playground': 'playground-section',
+                'dashboard': 'dashboard-section',
+                'community': 'community-section',
+                'resources': 'resources-section'
+            };
+            
+            const targetId = sectionMap[sectionName];
+            if (targetId) {
+                document.getElementById(targetId).classList.remove('hidden-section');
+                if (sectionName === 'home') document.getElementById(targetId).classList.add('active-section');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // Resource Filtering
+        function filterResources(category) {
+            // Update active tab
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + category).classList.add('active');
+            
+            // Filter cards
+            const cards = document.querySelectorAll('.resource-card');
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.style.display = 'block';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 50);
+                } else {
+                    const categories = card.getAttribute('data-category');
+                    if (categories && categories.includes(category)) {
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        }, 50);
+                    } else {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            card.style.display = 'none';
+                        }, 300);
+                    }
+                }
+            });
+        }
+
+        // Auth Modal
+        function openAuthModal(mode) {
+            authMode = mode;
+            document.getElementById('auth-modal').classList.add('active');
+            document.getElementById('auth-title').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+            document.getElementById('auth-submit').textContent = mode === 'login' ? 'Sign In' : 'Create Account';
+            document.getElementById('auth-switch-text').textContent = mode === 'login' ? "Don't have an account?" : "Already have an account?";
+            document.getElementById('auth-switch-btn').textContent = mode === 'login' ? 'Sign Up' : 'Sign In';
+            
+            if (mode === 'signup') {
+                document.getElementById('name-field').classList.remove('hidden');
+                document.getElementById('confirm-password-field').classList.remove('hidden');
+            } else {
+                document.getElementById('name-field').classList.add('hidden');
+                document.getElementById('confirm-password-field').classList.add('hidden');
+            }
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.remove('active');
+            document.getElementById('auth-form').reset();
+        }
+
+        function toggleAuthMode() {
+            openAuthModal(authMode === 'login' ? 'signup' : 'login');
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            
+            if (authMode === 'signup') {
+                const name = document.getElementById('auth-name').value;
+                const confirmPassword = document.getElementById('auth-confirm-password').value;
+                
+                if (!name) return showToast('Please enter your name', 'error');
+                if (password !== confirmPassword) return showToast('Passwords do not match', 'error');
+                
+                const users = DB.getUsers();
+                if (users.find(u => u.email === email)) {
+                    return showToast('Email already registered', 'error');
+                }
+                
+                const newUser = { id: Date.now(), name, email, password, joined: new Date().toISOString() };
+                DB.saveUser(newUser);
+                DB.setCurrentUser(newUser);
+                currentUser = newUser;
+                showToast('Account created successfully!');
+            } else {
+                const users = DB.getUsers();
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (!user) {
+                    return showToast('Invalid email or password', 'error');
+                }
+                
+                DB.setCurrentUser(user);
+                currentUser = user;
+                showToast('Welcome back!');
+            }
+            
+            closeAuthModal();
+            updateUI();
+            updateDashboard();
+            showSection('dashboard');
+        }
+
+                function logout() {
+            currentUser = null;
+            DB.setCurrentUser(null);
+            updateUI();
+            showSection('home');
+            showToast('Logged out successfully');
+        }
+
+        // Course Functions
+        function enrollCourse(courseId) {
+            if (!currentUser) {
+                openAuthModal('signup');
+                showToast('Please sign in to enroll', 'error');
+                return;
+            }
+            
+            const progress = DB.getProgress();
+            if (!progress.courses.includes(courseId)) {
+                progress.courses.push(courseId);
+                DB.saveProgress(progress);
+                showToast(`Enrolled in ${courseId} successfully!`);
+                updateDashboard();
+            } else {
+                showToast('Already enrolled in this course');
+            }
+        }
+
+        function openCoursePreview(type) {
+            const course = courseData[type];
+            if (!course) return;
+
+            const modalContent = document.getElementById('course-modal-content');
+            
+            let syllabusHTML = course.syllabus.map((module, idx) => `
+                <div class="syllabus-module">
+                    <div class="syllabus-header" onclick="toggleSyllabus(${idx})">
+                        <div>
+                            <h4 class="font-semibold text-lg">${module.title}</h4>
+                            <p class="text-sm text-gray-400">${module.duration} • ${module.lessons.length} lessons</p>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400" id="chevron-${idx}"></i>
+                    </div>
+                    <div class="syllabus-content" id="syllabus-${idx}">
+                        ${module.lessons.map(lesson => `
+                            <div class="lesson-item">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="${getLessonIcon(lesson.type)}" class="w-4 h-4 text-primary-400"></i>
+                                    <span>${lesson.title}</span>
+                                </div>
+                                <span class="text-sm text-gray-500">${lesson.duration}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            let projectsHTML = course.projects.map(project => `
+                <div class="course-detail-card">
+                    <h4 class="font-semibold mb-2">${project.title}</h4>
+                    <p class="text-sm text-gray-400">${project.description}</p>
+                </div>
+            `).join('');
+
+            modalContent.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Course Header -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">${course.title}</h3>
+                                <p class="text-gray-400">${course.subtitle}</p>
+                            </div>
+                            <span class="difficulty-badge difficulty-${course.level.toLowerCase()}">${course.level}</span>
+                        </div>
+                        <p class="text-gray-300 mb-4">${course.description}</p>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value">${course.modules}</div>
+                                <div class="stat-label">Modules</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${course.lessons}</div>
+                                <div class="stat-label">Lessons</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${course.duration}</div>
+                                <div class="stat-label">Duration</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${course.projects.length}</div>
+                                <div class="stat-label">Projects</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h4 class="font-semibold mb-2">Prerequisites</h4>
+                            <ul class="list-disc list-inside text-sm text-gray-400">
+                                ${course.prerequisites.map(pre => `<li>${pre}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="mb-4">
+                            <h4 class="font-semibold mb-2">Skills You'll Learn</h4>
+                            <div class="flex flex-wrap gap-2">
+                                ${course.skills.map(skill => `<span class="topic-tag">${skill}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <button onclick="enrollCourse('${type}')" class="w-full py-3 bg-gradient-to-r from-primary-500 to-purple-600 rounded-xl font-semibold hover:shadow-lg transition-all">
+                            Enroll Now
+                        </button>
+                    </div>
+
+                    <!-- Syllabus -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Course Syllabus</h3>
+                        ${syllabusHTML}
+                    </div>
+
+                    <!-- Projects -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Hands-on Projects</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${projectsHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('course-modal-title').textContent = course.title;
+            document.getElementById('course-modal').classList.add('active');
+            lucide.createIcons();
+        }
+
+        function getLessonIcon(type) {
+            const icons = {
+                'video': 'play-circle',
+                'interactive': 'mouse-pointer',
+                'reading': 'book-open',
+                'project': 'code'
+            };
+            return icons[type] || 'file-text';
+        }
+
+        function toggleSyllabus(idx) {
+            const content = document.getElementById(`syllabus-${idx}`);
+            const chevron = document.getElementById(`chevron-${idx}`);
+            
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                // Close all others
+                document.querySelectorAll('.syllabus-content').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('[id^="chevron-"]').forEach(el => el.style.transform = 'rotate(0deg)');
+                
+                content.classList.add('active');
+                chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function closeCourseModal() {
+            document.getElementById('course-modal').classList.remove('active');
+        }
+
+        function startLesson(course, index) {
+            if (!currentUser) {
+                showToast('Please sign in to start lessons', 'error');
+                return;
+            }
+            showToast(`Starting lesson ${index + 1}...`);
+        }
+
+        // Playground Functions
+        function runCode() {
+            const html = document.getElementById('html-code').value;
+            const css = document.getElementById('css-code').value;
+            const js = document.getElementById('js-code').value;
+            
+            const frame = document.getElementById('preview-frame');
+            const doc = frame.contentDocument || frame.contentWindow.document;
+            
+            const content = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>${css}</style>
+                </head>
+                <body>
+                    ${html}
+                    <script>
+                        try {
+                            ${js}
+                        } catch(e) {
+                            console.error(e);
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `;
+            
+            doc.open();
+            doc.write(content);
+            doc.close();
+            
+            // Update progress
+            if (currentUser) {
+                const progress = DB.getProgress();
+                progress.html = Math.min(progress.html + 5, 100);
+                DB.saveProgress(progress);
+                updateDashboard();
+            }
+        }
+
+        function resetCode() {
+            document.getElementById('html-code').value = '<div class="card">\n  <h2>Hello World</h2>\n  <button onclick="alert(\'Clicked!\')">Click Me</button>\n</div>';
+            runCode();
+        }
+
+        function resetCSS() {
+            document.getElementById('css-code').value = `.card {\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  padding: 2rem;\n  border-radius: 1rem;\n  text-align: center;\n  color: white;\n  font-family: sans-serif;\n}\n\nbutton {\n  background: white;\n  color: #667eea;\n  border: none;\n  padding: 0.5rem 1rem;\n  border-radius: 9999px;\n  cursor: pointer;\n  font-weight: bold;\n  margin-top: 1rem;\n}`;
+            runCode();
+        }
+
+        function resetJS() {
+            document.getElementById('js-code').value = "console.log('Playground active!');";
+            runCode();
+        }
+
+        function loadTemplate(template) {
+            const templates = {
+                blank: { html: '', css: '', js: '' },
+                card: {
+                    html: `<div class="card">
+  <img src="https://via.placeholder.com/300x200" alt="Card image">
+  <div class="card-content">
+    <h3>Card Title</h3>
+    <p>This is a responsive card component with hover effects.</p>
+    <button class="btn">Learn More</button>
+  </div>
+</div>`,
+                    css: `.card {
+  max-width: 300px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+
+.card-content {
+  padding: 1.5rem;
+}
+
+.card h3 {
+  margin: 0 0 0.5rem 0;
+  color: #1a1a2e;
+}
+
+.card p {
+  color: #666;
+  line-height: 1.6;
+}
+
+.btn {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 1rem;
+  transition: opacity 0.3s;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}`,
+                    js: `document.querySelector('.btn').addEventListener('click', () => {
+  alert('Button clicked!');
+});`
+                },
+                navbar: {
+                    html: `<nav class="navbar">
+  <div class="nav-brand">Brand</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Services</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <button class="nav-toggle">☰</button>
+</nav>
+
+<div class="content">
+  <h1>Responsive Navigation</h1>
+  <p>Resize the window to see the mobile menu toggle.</p>
+</div>`,
+                    css: `* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: #1a1a2e;
+  color: white;
+}
+
+.nav-brand {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: #667eea;
+}
+
+.nav-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.content {
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: #1a1a2e;
+    flex-direction: column;
+    padding: 1rem;
+    gap: 1rem;
+  }
+  
+  .nav-links.active {
+    display: flex;
+  }
+  
+  .nav-toggle {
+    display: block;
+  }
+}`,
+                    js: `const navToggle = document.querySelector('.nav-toggle');
+const navLinks = document.querySelector('.nav-links');
+
+navToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('active');
+});
+
+// Close menu when clicking a link
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.classList.remove('active');
+  });
+});`
+                },
+                grid: {
+                    html: `<div class="grid-container">
+  <header class="header">Header</header>
+  <aside class="sidebar">Sidebar</aside>
+  <main class="main">
+    <h2>Main Content</h2>
+    <p>This is a CSS Grid layout example.</p>
+  </main>
+  <footer class="footer">Footer</footer>
+</div>`,
+                    css: `.grid-container {
+  display: grid;
+  grid-template-areas:
+    "header header"
+    "sidebar main"
+    "footer footer";
+  grid-template-columns: 250px 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f5f5f5;
+}
+
+.header {
+  grid-area: header;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.main {
+  grid-area: main;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.footer {
+  grid-area: footer;
+  background: #1a1a2e;
+  color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .grid-container {
+    grid-template-areas:
+      "header"
+      "main"
+      "sidebar"
+      "footer";
+    grid-template-columns: 1fr;
+  }
+}`,
+                    js: `// Responsive grid layout
+console.log('Grid template loaded');
+
+// Add some interactivity
+document.querySelector('.header').addEventListener('click', () => {
+  document.querySelector('.main').style.background = '#e8f4f8';
+  setTimeout(() => {
+    document.querySelector('.main').style.background = 'white';
+  }, 500);
+});`
+                },
+                animation: {
+                    html: `<div class="animation-container">
+  <div class="animated-box"></div>
+  <div class="pulse-circle"></div>
+  <div class="typing-text">Hello, World!</div>
+</div>
+
+<div class="controls">
+  <button onclick="triggerAnimation()">Trigger Animation</button>
+</div>`,
+                    css: `.animation-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+  min-height: 400px;
+  background: #1a1a2e;
+  border-radius: 12px;
+}
+
+.animated-box {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 12px;
+  animation: rotate 3s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pulse-circle {
+  width: 80px;
+  height: 80px;
+  background: #ff6b6b;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.7; }
+}
+
+.typing-text {
+  color: white;
+  font-size: 2rem;
+  font-family: monospace;
+  border-right: 3px solid white;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: typing 3.5s steps(13, end), blink-caret 0.75s step-end infinite;
+}
+
+@keyframes typing {
+  from { width: 0 }
+  to { width: 100% }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent }
+  50% { border-color: white; }
+}
+
+.controls {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.controls button {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: transform 0.3s;
+}
+
+.controls button:hover {
+  transform: scale(1.05);
+}`,
+                    js: `function triggerAnimation() {
+  const box = document.querySelector('.animated-box');
+  const circle = document.querySelector('.pulse-circle');
+  
+  // Reset animations
+  box.style.animation = 'none';
+  circle.style.animation = 'none';
+  
+  setTimeout(() => {
+    box.style.animation = 'rotate 3s linear infinite';
+    circle.style.animation = 'pulse 2s ease-in-out infinite';
+  }, 10);
+  
+  console.log('Animations triggered!');
+}`
+                }
+            };
+            
+            const t = templates[template];
+            if (t) {
+                document.getElementById('html-code').value = t.html;
+                document.getElementById('css-code').value = t.css;
+                document.getElementById('js-code').value = t.js;
+                runCode();
+                showToast(`Loaded ${template} template!`);
+            }
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            if (!currentUser) return;
+            
+            const progress = DB.getProgress();
+            
+            // Update progress bars
+            document.getElementById('html-progress').textContent = progress.html + '%';
+            document.getElementById('html-bar').style.width = progress.html + '%';
+            document.getElementById('html-completed').textContent = Math.floor(progress.html / 100 * 24);
+            
+            document.getElementById('css-progress').textContent = progress.css + '%';
+            document.getElementById('css-bar').style.width = progress.css + '%';
+            document.getElementById('css-completed').textContent = Math.floor(progress.css / 100 * 32);
+            
+            document.getElementById('js-progress').textContent = progress.js + '%';
+            document.getElementById('js-bar').style.width = progress.js + '%';
+            document.getElementById('js-completed').textContent = Math.floor(progress.js / 100 * 48);
+            
+            // Update continue learning
+            const continueList = document.getElementById('continue-learning-list');
+            if (progress.courses.length > 0) {
+                continueList.innerHTML = progress.courses.map(course => {
+                    const courseInfo = courseData[course];
+                    return `
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all cursor-pointer" onclick="openCoursePreview('${course}')">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-400 to-purple-600 flex items-center justify-center">
+                                    <i data-lucide="book-open" class="w-6 h-6 text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold capitalize">${courseInfo ? courseInfo.title : course}</h4>
+                                    <p class="text-sm text-gray-500">Continue where you left off</p>
+                                </div>
+                            </div>
+                            <button class="px-4 py-2 rounded-full bg-primary-500/20 text-primary-400 text-sm hover:bg-primary-500 hover:text-white transition-all">
+                                Resume
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+                lucide.createIcons();
+            }
+            
+            // Update badges
+            if (progress.html > 0) document.getElementById('badge-first-code').style.opacity = '1';
+            if (progress.html >= 100) document.getElementById('badge-html-master').style.opacity = '1';
+            if (progress.html >= 50 && progress.css >= 50 && progress.js >= 50) {
+                document.getElementById('badge-full-stack').style.opacity = '1';
+            }
+            
+            // Update streak (simulated)
+            const streak = Math.floor(Math.random() * 5) + 1;
+            document.getElementById('user-streak').textContent = streak + ' days 🔥';
+            if (streak >= 3) document.getElementById('badge-streak').style.opacity = '1';
+        }
+
+        // Community Functions
+        function renderDiscussions() {
+            const posts = DB.getDiscussions();
+            const container = document.getElementById('discussions-list');
+            
+            container.innerHTML = posts.map(post => `
+                <div class="glass-card rounded-xl p-4 hover:bg-white/5 transition-all">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-purple-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                            ${post.avatar}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-semibold">${post.author}</span>
+                                <span class="text-xs text-gray-500">• ${post.time}</span>
+                            </div>
+                            <p class="text-gray-300 mb-3">${post.content}</p>
+                            <div class="flex items-center gap-4">
+                                <div class="flex gap-2">
+                                    ${post.tags.map(tag => `<span class="px-2 py-1 rounded-full bg-white/5 text-xs text-primary-400">#${tag}</span>`).join('')}
+                                </div>
+                                <button onclick="likePost(${post.id})" class="flex items-center gap-1 text-sm text-gray-400 hover:text-primary-400 transition-colors">
+                                    <i data-lucide="heart" class="w-4 h-4"></i>
+                                    <span>${post.likes}</span>
+                                </button>
+                                <button class="flex items-center gap-1 text-sm text-gray-400 hover:text-primary-400 transition-colors">
+                                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                    <span>Reply</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function createPost() {
+            if (!currentUser) {
+                openAuthModal('login');
+                showToast('Please sign in to post', 'error');
+                return;
+            }
+            
+            const content = document.getElementById('new-post-content').value.trim();
+            if (!content) {
+                showToast('Please write something first', 'error');
+                return;
+            }
+            
+            const newPost = {
+                id: Date.now(),
+                author: currentUser.name,
+                avatar: currentUser.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(),
+                content: content,
+                likes: 0,
+                time: 'Just now',
+                tags: ['general']
+            };
+            
+            DB.saveDiscussion(newPost);
+            document.getElementById('new-post-content').value = '';
+            renderDiscussions();
+            showToast('Post created successfully!');
+        }
+
+        function likePost(postId) {
+            const posts = DB.getDiscussions();
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.likes++;
+                localStorage.setItem('codecraft_discussions', JSON.stringify(posts));
+                renderDiscussions();
+            }
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.className = 'toast show';
+            if (type === 'error') toast.classList.add('error');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.remove('error');
+            }, 3000);
+        }
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Custom Cursor
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.getElementById('cursor');
+            if (cursor && window.innerWidth >= 768) {
+                cursor.style.left = e.clientX - 10 + 'px';
+                cursor.style.top = e.clientY - 10 + 'px';
+            }
+        });
+
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                if (!document.getElementById('playground-section').classList.contains('hidden-section')) {
+                    runCode();
+                }
+            }
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            // Check for saved code in playground
+            const savedHTML = localStorage.getItem('playground_html');
+            const savedCSS = localStorage.getItem('playground_css');
+            const savedJS = localStorage.getItem('playground_js');
+            
+            if (savedHTML) document.getElementById('html-code').value = savedHTML;
+            if (savedCSS) document.getElementById('css-code').value = savedCSS;
+            if (savedJS) document.getElementById('js-code').value = savedJS;
+            
+            // Auto-save playground code
+            setInterval(() => {
+                localStorage.setItem('playground_html', document.getElementById('html-code').value);
+                localStorage.setItem('playground_css', document.getElementById('css-code').value);
+                localStorage.setItem('playground_js', document.getElementById('js-code').value);
+            }, 5000);
+        });
+
+        // Export functions for global access
+        window.showSection = showSection;
+        window.openAuthModal = openAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.toggleAuthMode = toggleAuthMode;
+        window.handleAuth = handleAuth;
+        window.logout = logout;
+        window.enrollCourse = enrollCourse;
+        window.openCoursePreview = openCoursePreview;
+        window.closeCourseModal = closeCourseModal;
+        window.startLesson = startLesson;
+        window.runCode = runCode;
+        window.resetCode = resetCode;
+        window.resetCSS = resetCSS;
+        window.resetJS = resetJS;
+        window.loadTemplate = loadTemplate;
+        window.createPost = createPost;
+        window.likePost = likePost;
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.toggleSyllabus = toggleSyllabus;
+        window.filterResources = filterResources;
+    </script>
+</body>
+</html>
